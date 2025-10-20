@@ -64,6 +64,14 @@ void AudioCodec::EnableInput(bool enable) {
     if (enable == input_enabled_) {
         return;
     }
+
+    // if (enable) {
+    //     ESP_ERROR_CHECK(i2s_channel_enable(rx_handle_));
+    // }
+    // else {
+    //     ESP_ERROR_CHECK(i2s_channel_disable(rx_handle_));
+    // }
+
     input_enabled_ = enable;
     ESP_LOGI(TAG, "Set input enable to %s", enable ? "true" : "false");
 }
@@ -72,6 +80,14 @@ void AudioCodec::EnableOutput(bool enable) {
     if (enable == output_enabled_) {
         return;
     }
+
+    // if (enable) {
+    //     ESP_ERROR_CHECK(i2s_channel_enable(tx_handle_));
+    // }
+    // else {
+    //     ESP_ERROR_CHECK(i2s_channel_disable(tx_handle_));
+    // }
+
     output_enabled_ = enable;
     ESP_LOGI(TAG, "Set output enable to %s", enable ? "true" : "false");
 }

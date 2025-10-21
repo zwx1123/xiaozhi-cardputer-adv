@@ -65,18 +65,17 @@ private:
 
     void InitializeButtons() {
 
-             boot_button_.OnClick([this]() {
+             boot_button_.OnDoubleClick([this]() {
             std::string wake_word="你好小智";
             Application::GetInstance().WakeWordInvoke(wake_word);
         });
-        // boot_button_.OnPressDown([this]() {
-        //                             std::string wake_word="你好小智";
-        //     Application::GetInstance().WakeWordInvoke(wake_word);
-        //     Application::GetInstance().StartListening();
-        // });
-        // boot_button_.OnPressUp([this]() {
-        //     Application::GetInstance().StopListening();
-        // });
+        boot_button_.OnPressDown([this]() {
+                         
+            Application::GetInstance().StartListening();
+        });
+        boot_button_.OnPressUp([this]() {
+            Application::GetInstance().StopListening();
+        });
     }
 
     // 显示屏初始化（以ST7789为例）

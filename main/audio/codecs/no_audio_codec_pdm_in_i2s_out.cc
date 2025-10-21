@@ -116,8 +116,9 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
     size_t bytes_written;
     // ESP_ERROR_CHECK(i2s_channel_disable(rx_handle_));
     // ESP_ERROR_CHECK(i2s_del_channel(rx_handle_));
-    // if (txrx_state == 0)
-    {  i2s_channel_disable(rx_handle_);
+    if (txrx_state == 0)
+    { // i2s_channel_disable(rx_handle_);
+        ESP_LOGI(TAG, "GPIO i2s tx reconfigured");
         i2s_channel_disable(tx_handle_);
         i2s_std_gpio_config_t tx_gpio_cfg = {
                 .mclk = I2S_GPIO_UNUSED,

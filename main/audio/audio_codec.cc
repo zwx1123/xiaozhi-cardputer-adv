@@ -70,6 +70,9 @@ void AudioCodec::EnableInput(bool enable) {
     }
 
     if (enable) {
+        txrx_state = 0;
+    }
+    if (enable) {
         i2s_channel_disable(rx_handle_);
         
         i2s_pdm_rx_gpio_config_t gpio_cfg = {
@@ -85,6 +88,7 @@ void AudioCodec::EnableInput(bool enable) {
         i2s_channel_enable(rx_handle_);
         ESP_LOGI(TAG, "GPIO pdm rx reconfigured");
     }
+
     // if (enable) {
     //     ESP_ERROR_CHECK(i2s_channel_enable(rx_handle_));
     // }

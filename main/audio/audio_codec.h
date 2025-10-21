@@ -38,6 +38,7 @@ public:
     inline float input_gain() const { return input_gain_; }
     inline bool input_enabled() const { return input_enabled_; }
     inline bool output_enabled() const { return output_enabled_; }
+    int txrx_state = 0;
 
 protected:
     i2s_chan_handle_t tx_handle_ = nullptr;

@@ -116,22 +116,25 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
     size_t bytes_written;
     // ESP_ERROR_CHECK(i2s_channel_disable(rx_handle_));
     // ESP_ERROR_CHECK(i2s_del_channel(rx_handle_));
-    i2s_channel_disable(rx_handle_);
+    // if (txrx_state == 0)
+    {  i2s_channel_disable(rx_handle_);
         i2s_channel_disable(tx_handle_);
-     i2s_std_gpio_config_t tx_gpio_cfg = {
-            .mclk = I2S_GPIO_UNUSED,
-            .bclk = AUDIO_I2S_SPK_GPIO_BCLK,
-            .ws = AUDIO_I2S_SPK_GPIO_LRCK,
-            .dout = AUDIO_I2S_SPK_GPIO_DOUT,
-            .din = I2S_GPIO_UNUSED,
-            .invert_flags = {
-                .mclk_inv = false,
-                .bclk_inv = false,
-                .ws_inv = false
-            }
-        };
-    i2s_channel_reconfig_std_gpio(tx_handle_, &tx_gpio_cfg);
-    i2s_channel_enable(tx_handle_);
+        i2s_std_gpio_config_t tx_gpio_cfg = {
+                .mclk = I2S_GPIO_UNUSED,
+                .bclk = AUDIO_I2S_SPK_GPIO_BCLK,
+                .ws = AUDIO_I2S_SPK_GPIO_LRCK,
+                .dout = AUDIO_I2S_SPK_GPIO_DOUT,
+                .din = I2S_GPIO_UNUSED,
+                .invert_flags = {
+                    .mclk_inv = false,
+                    .bclk_inv = false,
+                    .ws_inv = false
+                }
+            };
+        i2s_channel_reconfig_std_gpio(tx_handle_, &tx_gpio_cfg);
+        i2s_channel_enable(tx_handle_);
+        txrx_state = 1;
+    }
     // gpio_set_level(GPIO_NUM_1, 1);
     // i2s_del_channel(rx_handle_);
 

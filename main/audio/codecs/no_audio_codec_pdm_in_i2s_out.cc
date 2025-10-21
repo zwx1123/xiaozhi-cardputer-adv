@@ -3,6 +3,7 @@
 #include <esp_log.h>
 #include <cmath>
 #include <cstring>
+#include "boards/cardputer/config.h"
 
 #define TAG "NoAudioCodecPdmInI2sOut"
 
@@ -45,11 +46,11 @@ NoAudioCodecSimplex::NoAudioCodecSimplex(int input_sample_rate, int output_sampl
 
         },
         .slot_cfg = {
-            .data_bit_width = I2S_DATA_BIT_WIDTH_32BIT,
+            .data_bit_width = I2S_DATA_BIT_WIDTH_16BIT,
             .slot_bit_width = I2S_SLOT_BIT_WIDTH_AUTO,
             .slot_mode = I2S_SLOT_MODE_MONO,
             .slot_mask = I2S_STD_SLOT_RIGHT,
-            .ws_width = I2S_DATA_BIT_WIDTH_32BIT,
+            .ws_width = I2S_DATA_BIT_WIDTH_16BIT,
             .ws_pol = false,
             .bit_shift = true,
             #ifdef   I2S_HW_VERSION_2
@@ -102,7 +103,7 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
     // volume_factor_: 0-65536
     int32_t volume_factor = pow(double(output_volume_) / 100.0, 2) * 65536;
     for (int i = 0; i < samples; i++) {
-        int64_t temp = int64_t(data[i])*10;// * volume_factor; // 使用 int64_t 进行乘法运算
+        int64_t temp = int64_t(data[i]);// * volume_factor; // 使用 int64_t 进行乘法运算
         if (temp > INT32_MAX) {
             buffer[i] = INT32_MAX;
         } else if (temp < INT32_MIN) {
@@ -113,7 +114,30 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
     }
 
     size_t bytes_written;
+    // ESP_ERROR_CHECK(i2s_channel_disable(rx_handle_));
+    // ESP_ERROR_CHECK(i2s_del_channel(rx_handle_));
+    i2s_channel_disable(rx_handle_);
+        i2s_channel_disable(tx_handle_);
+     i2s_std_gpio_config_t tx_gpio_cfg = {
+            .mclk = I2S_GPIO_UNUSED,
+            .bclk = AUDIO_I2S_SPK_GPIO_BCLK,
+            .ws = AUDIO_I2S_SPK_GPIO_LRCK,
+            .dout = AUDIO_I2S_SPK_GPIO_DOUT,
+            .din = I2S_GPIO_UNUSED,
+            .invert_flags = {
+                .mclk_inv = false,
+                .bclk_inv = false,
+                .ws_inv = false
+            }
+        };
+    i2s_channel_reconfig_std_gpio(tx_handle_, &tx_gpio_cfg);
+    i2s_channel_enable(tx_handle_);
+    // gpio_set_level(GPIO_NUM_1, 1);
+    // i2s_del_channel(rx_handle_);
+
     ESP_ERROR_CHECK(i2s_channel_write(tx_handle_, buffer.data(), samples * sizeof(int32_t), &bytes_written, portMAX_DELAY));
+
+
     ESP_LOGI(TAG, "Wrote %d bytes: %d", bytes_written, data[0]);
     return bytes_written / sizeof(int32_t);
 }
@@ -131,7 +155,7 @@ int NoAudioCodec::Read(int16_t* dest, int samples) {
     if (input_gain_ > 0) {
         int gain_factor = (int)input_gain_;
         for (int i = 0; i < samples; i++) {
-            int32_t amplified = dest[i] * gain_factor;
+            int32_t amplified = (dest[i] - 600) * gain_factor;
             dest[i] = (amplified > INT16_MAX) ? INT16_MAX : (amplified < -INT16_MAX) ? -INT16_MAX : (int16_t)amplified;
         }
     }

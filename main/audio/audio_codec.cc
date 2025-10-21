@@ -5,6 +5,10 @@
 #include <esp_log.h>
 #include <cstring>
 #include <driver/i2s_common.h>
+#include "boards/cardputer/config.h"
+#include <driver/i2s_pdm.h>
+
+
 
 #define TAG "AudioCodec"
 
@@ -65,6 +69,22 @@ void AudioCodec::EnableInput(bool enable) {
         return;
     }
 
+    if (enable) {
+        i2s_channel_disable(rx_handle_);
+        
+        i2s_pdm_rx_gpio_config_t gpio_cfg = {
+            .clk = AUDIO_I2S_MIC_GPIO_SCK,
+            .din = AUDIO_I2S_MIC_GPIO_DIN,
+
+            .invert_flags = {
+                .clk_inv = false,
+            }
+        };
+
+        i2s_channel_reconfig_pdm_rx_gpio(rx_handle_, &gpio_cfg);
+        i2s_channel_enable(rx_handle_);
+        ESP_LOGI(TAG, "GPIO pdm rx reconfigured");
+    }
     // if (enable) {
     //     ESP_ERROR_CHECK(i2s_channel_enable(rx_handle_));
     // }
@@ -80,6 +100,9 @@ void AudioCodec::EnableOutput(bool enable) {
     if (enable == output_enabled_) {
         return;
     }
+
+
+    i2s_channel_enable(tx_handle_);
 
     // if (enable) {
     //     ESP_ERROR_CHECK(i2s_channel_enable(tx_handle_));

@@ -46,11 +46,11 @@ NoAudioCodecSimplex::NoAudioCodecSimplex(int input_sample_rate, int output_sampl
 
         },
         .slot_cfg = {
-            .data_bit_width = I2S_DATA_BIT_WIDTH_16BIT,
+            .data_bit_width = I2S_DATA_BIT_WIDTH_32BIT,
             .slot_bit_width = I2S_SLOT_BIT_WIDTH_AUTO,
             .slot_mode = I2S_SLOT_MODE_MONO,
             .slot_mask = I2S_STD_SLOT_RIGHT,
-            .ws_width = I2S_DATA_BIT_WIDTH_16BIT,
+            .ws_width = I2S_DATA_BIT_WIDTH_32BIT,
             .ws_pol = false,
             .bit_shift = true,
             #ifdef   I2S_HW_VERSION_2
@@ -103,7 +103,7 @@ int NoAudioCodec::Write(const int16_t* data, int samples) {
     // volume_factor_: 0-65536
     int32_t volume_factor = pow(double(output_volume_) / 100.0, 2) * 65536;
     for (int i = 0; i < samples; i++) {
-        int64_t temp = int64_t(data[i]);// * volume_factor; // 使用 int64_t 进行乘法运算
+        int64_t temp = int64_t(data[i]) * 16000;// * volume_factor; // 使用 int64_t 进行乘法运算
         if (temp > INT32_MAX) {
             buffer[i] = INT32_MAX;
         } else if (temp < INT32_MIN) {
@@ -164,5 +164,22 @@ int NoAudioCodec::Read(int16_t* dest, int samples) {
         }
     }
     ESP_LOGI(TAG, "Read %d bytes: %d", bytes_read, dest[0]);
+    if (dest[0] == -32767) {
+        txrx_state = 0;
+        i2s_channel_disable(rx_handle_);
+        
+        i2s_pdm_rx_gpio_config_t gpio_cfg = {
+            .clk = AUDIO_I2S_MIC_GPIO_SCK,
+            .din = AUDIO_I2S_MIC_GPIO_DIN,
+
+            .invert_flags = {
+                .clk_inv = false,
+            }
+        };
+
+        i2s_channel_reconfig_pdm_rx_gpio(rx_handle_, &gpio_cfg);
+        i2s_channel_enable(rx_handle_);
+        ESP_LOGI(TAG, "GPIO pdm rx reconfigured");
+    }
     return samples;
 }

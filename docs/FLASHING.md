@@ -118,6 +118,12 @@ Use Espressif's web tool — works in **Chrome** or **Edge** (which support Web 
 
 ## 5. First boot & usage
 
+![Cardputer ADV running the firmware after flashing](images/cardputer-adv-booted.jpeg)
+
+<sub>*Cardputer ADV booted into v0.2 — Wi-Fi connected, idle face on screen. The
+STAMP **S3A / ESP32-S3FN8** module (top-right) is the no-PSRAM part, which is why
+wake word isn't available; the mic icon under the logo is the ES8311 input.*</sub>
+
 After flashing:
 
 1. On first boot the device starts a Wi-Fi config portal — join its AP and

@@ -4,6 +4,10 @@
 > revision), which uses an **ES8311 audio codec** + **NS4150B amplifier** instead
 > of the original Cardputer's codec-less PDM-mic / raw-I²S-speaker design.
 >
+> <img src="docs/images/cardputer-adv-booted.jpeg" alt="Cardputer ADV running this firmware" width="420">
+>
+> <sub>Cardputer ADV running v0.2 — Wi-Fi connected, idle face on screen.</sub>
+>
 > **What works**
 > - ✅ Speaker output and microphone input via the ES8311 (I²C control on
 >   GPIO8/9, I²S data on GPIO41/43/42/46)

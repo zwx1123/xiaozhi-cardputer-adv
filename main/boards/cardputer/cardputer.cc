@@ -1,5 +1,5 @@
 #include "wifi_board.h"
-#include "codecs/no_audio_codec_pdm_in_i2s_out.h"
+#include "codecs/es8311_audio_codec.h"
 #include "display/lcd_display.h"
 #include "application.h"
 #include "button.h"
@@ -23,8 +23,8 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
 
-    // I2C初始化
- /*   void InitializeI2c() {
+    // I2C初始化（用于 ES8311 编解码器控制）
+    void InitializeI2c() {
         i2c_master_bus_config_t i2c_bus_cfg = {
             .i2c_port = I2C_NUM_0,
             .sda_io_num = AUDIO_CODEC_I2C_SDA_PIN,
@@ -38,7 +38,7 @@ private:
             },
         };
         ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_bus_cfg, &codec_i2c_bus_));
-    } */
+    }
 
     // SPI初始化（用于显示屏）
     void InitializeSpi() {
@@ -115,7 +115,7 @@ private:
 public:
     // 构造函数
     cardputer() : boot_button_(BOOT_BUTTON_GPIO) {
-        //InitializeI2c();
+        InitializeI2c();
         InitializeSpi();
         InitializeDisplay();
         InitializeButtons();
@@ -124,10 +124,21 @@ public:
         // gpio_set_level(PA_PIN, 1);
     }
 
-    // 获取音频编解码器
+    // 获取音频编解码器（ES8311，经 I2C 控制 + I2S 数据）
     virtual AudioCodec* GetAudioCodec() override {
-        static NoAudioCodecSimplex audio_codec(AUDIO_INPUT_SAMPLE_RATE, AUDIO_OUTPUT_SAMPLE_RATE,
-            AUDIO_I2S_SPK_GPIO_BCLK, AUDIO_I2S_SPK_GPIO_LRCK, AUDIO_I2S_SPK_GPIO_DOUT, AUDIO_I2S_MIC_GPIO_SCK, AUDIO_I2S_MIC_GPIO_WS, AUDIO_I2S_MIC_GPIO_DIN);
+        static Es8311AudioCodec audio_codec(
+            codec_i2c_bus_,
+            I2C_NUM_0,
+            AUDIO_INPUT_SAMPLE_RATE,
+            AUDIO_OUTPUT_SAMPLE_RATE,
+            AUDIO_I2S_GPIO_MCLK,
+            AUDIO_I2S_GPIO_BCLK,
+            AUDIO_I2S_GPIO_WS,
+            AUDIO_I2S_GPIO_DOUT,
+            AUDIO_I2S_GPIO_DIN,
+            AUDIO_CODEC_GPIO_PA,
+            AUDIO_CODEC_ES8311_ADDR,
+            false); // use_mclk = false: ES8311 derives its clock from BCLK
         return &audio_codec;
     }
 

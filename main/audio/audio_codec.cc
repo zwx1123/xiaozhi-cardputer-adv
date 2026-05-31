@@ -5,10 +5,6 @@
 #include <esp_log.h>
 #include <cstring>
 #include <driver/i2s_common.h>
-#include "boards/cardputer/config.h"
-#include <driver/i2s_pdm.h>
-
-
 
 #define TAG "AudioCodec"
 
@@ -38,14 +34,9 @@ void AudioCodec::Start() {
         output_volume_ = 10;
     }
 
-    if (tx_handle_ != nullptr) {
-        ESP_ERROR_CHECK(i2s_channel_enable(tx_handle_));
-    }
-
-    if (rx_handle_ != nullptr) {
-        ESP_ERROR_CHECK(i2s_channel_enable(rx_handle_));
-    }
-
+    // Channel enabling is owned by the concrete codec (e.g. esp_codec_dev for
+    // ES8311). The base class only flips the logical enable flags; the derived
+    // EnableInput/EnableOutput overrides perform the actual hardware setup.
     EnableInput(true);
     EnableOutput(true);
     ESP_LOGI(TAG, "Audio codec started");
@@ -68,34 +59,6 @@ void AudioCodec::EnableInput(bool enable) {
     if (enable == input_enabled_) {
         return;
     }
-
-    if (enable) {
-        txrx_state = 0;
-    }
-    if (enable) {
-        i2s_channel_disable(rx_handle_);
-        
-        i2s_pdm_rx_gpio_config_t gpio_cfg = {
-            .clk = AUDIO_I2S_MIC_GPIO_SCK,
-            .din = AUDIO_I2S_MIC_GPIO_DIN,
-
-            .invert_flags = {
-                .clk_inv = false,
-            }
-        };
-
-        i2s_channel_reconfig_pdm_rx_gpio(rx_handle_, &gpio_cfg);
-        i2s_channel_enable(rx_handle_);
-        ESP_LOGI(TAG, "GPIO pdm rx reconfigured");
-    }
-
-    // if (enable) {
-    //     ESP_ERROR_CHECK(i2s_channel_enable(rx_handle_));
-    // }
-    // else {
-    //     ESP_ERROR_CHECK(i2s_channel_disable(rx_handle_));
-    // }
-
     input_enabled_ = enable;
     ESP_LOGI(TAG, "Set input enable to %s", enable ? "true" : "false");
 }
@@ -104,17 +67,6 @@ void AudioCodec::EnableOutput(bool enable) {
     if (enable == output_enabled_) {
         return;
     }
-
-
-    i2s_channel_enable(tx_handle_);
-
-    // if (enable) {
-    //     ESP_ERROR_CHECK(i2s_channel_enable(tx_handle_));
-    // }
-    // else {
-    //     ESP_ERROR_CHECK(i2s_channel_disable(tx_handle_));
-    // }
-
     output_enabled_ = enable;
     ESP_LOGI(TAG, "Set output enable to %s", enable ? "true" : "false");
 }

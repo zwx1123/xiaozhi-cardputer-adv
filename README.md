@@ -1,3 +1,30 @@
+> ## 🎙️ M5Stack Cardputer ADV port
+>
+> This fork adds support for the **M5Stack Cardputer ADV** (the 2025 "Advance"
+> revision), which uses an **ES8311 audio codec** + **NS4150B amplifier** instead
+> of the original Cardputer's codec-less PDM-mic / raw-I²S-speaker design.
+>
+> **What works**
+> - ✅ Speaker output and microphone input via the ES8311 (I²C control on
+>   GPIO8/9, I²S data on GPIO41/43/42/46)
+> - ✅ Push-to-talk: **press and hold** the front (G0) button to talk;
+>   **double-click** to invoke the assistant
+>
+> **Known limitation**
+> - ❌ On-device wake word ("你好小智") is **not available**. The Cardputer ADV's
+>   `ESP32-S3FN8` module has **no PSRAM**, and even the lightweight WakeNet9s
+>   model needs more contiguous internal RAM than remains after Wi-Fi + audio +
+>   UI. Use push-to-talk instead.
+>
+> Build: `idf.py set-target esp32s3` → select board **cardputer** (8 MB flash) →
+> `idf.py build flash`. Pre-built firmware is on the
+> [Releases](../../releases) page (flash `merged-binary.bin` at offset `0x0`).
+>
+> Based on [grvmind/xiaozhi-cardputer](https://github.com/grvmind/xiaozhi-cardputer)
+> / upstream [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (MIT).
+>
+> ---
+
 # An MCP-based Chatbot
 
 （中文 | [English](README_en.md) | [日本語](README_ja.md)）

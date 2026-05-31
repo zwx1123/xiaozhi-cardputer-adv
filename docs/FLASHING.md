@@ -69,6 +69,12 @@ Hard resetting via RTS pin...
 When you see **`Hash of data verified.`** and **`Hard resetting`**, the device
 reboots into the new firmware.
 
+![esptool flashing the Cardputer ADV](images/flash-terminal.svg)
+
+<sub>*Illustrative terminal view of the single-image `0x0` flash. The
+`Hash of data verified` / `Hard resetting` success lines are exactly what a real
+run prints.*</sub>
+
 > **Erase first (optional):** if upgrading from very different firmware and you
 > hit boot issues, do a clean wipe first:
 > `esptool.py --chip esp32s3 -p <PORT> erase_flash`
@@ -87,6 +93,11 @@ Use Espressif's web tool — works in **Chrome** or **Edge** (which support Web 
 4. Click **Program** / **Flash** and wait for the progress bar to reach 100%.
 5. Press the reset button (or unplug/replug) to boot.
 
+<!-- Screenshots: drop real captures into docs/images/ and uncomment.
+![Web flasher — connect](images/webflasher-connect.png)
+![Web flasher — flash at 0x0](images/webflasher-flash.png)
+-->
+
 > The single merged `.bin` is what makes the web flow simple — one file, one
 > address (`0x0`).
 
@@ -98,6 +109,10 @@ Use Espressif's web tool — works in **Chrome** or **Edge** (which support Web 
 2. Use **Custom firmware / Burn from file**, choose
    `xiaozhi-cardputer-adv-v0.2.bin`, set address **`0x0`**.
 3. Select the serial port and click **Burn**.
+
+<!-- Screenshot: drop a real capture into docs/images/ and uncomment.
+![M5Burner — burn custom firmware](images/m5burner-burn.png)
+-->
 
 ---
 

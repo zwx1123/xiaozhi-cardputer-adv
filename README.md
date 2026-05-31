@@ -16,9 +16,13 @@
 >   model needs more contiguous internal RAM than remains after Wi-Fi + audio +
 >   UI. Use push-to-talk instead.
 >
-> Build: `idf.py set-target esp32s3` → select board **cardputer** (8 MB flash) →
-> `idf.py build flash`. Pre-built firmware is on the
-> [Releases](../../releases) page (flash `merged-binary.bin` at offset `0x0`).
+> **Flashing:** grab the pre-built firmware from the [Releases](../../releases)
+> page and flash `xiaozhi-cardputer-adv-v0.2.bin` at offset `0x0`. See the
+> **[Flashing Guide](docs/FLASHING.md)** for step-by-step instructions
+> (esptool, browser web-flasher, or M5Burner).
+>
+> **Building from source:** `idf.py set-target esp32s3` → select board
+> **cardputer** (8 MB flash) → `idf.py build flash`.
 >
 > Based on [grvmind/xiaozhi-cardputer](https://github.com/grvmind/xiaozhi-cardputer)
 > / upstream [78/xiaozhi-esp32](https://github.com/78/xiaozhi-esp32) (MIT).

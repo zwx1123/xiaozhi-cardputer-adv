@@ -7,7 +7,8 @@ offset **`0x0`**. Pick whichever method suits you.
 - File: `xiaozhi-cardputer-adv-v0.2.bin` (~7.2 MB)
 - Chip: **ESP32-S3** (8 MB flash, no PSRAM)
 - Flash offset: **`0x0`**
-- Download: [Releases → v0.2](../../releases/tag/v0.2)
+- Download: [Releases → v0.2](https://github.com/lichen79/xiaozhi-cardputer-adv/releases/tag/v0.2)
+  ([direct .bin](https://github.com/lichen79/xiaozhi-cardputer-adv/releases/download/v0.2/xiaozhi-cardputer-adv-v0.2.bin))
 
 ---
 

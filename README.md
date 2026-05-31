@@ -20,7 +20,8 @@
 >   model needs more contiguous internal RAM than remains after Wi-Fi + audio +
 >   UI. Use push-to-talk instead.
 >
-> **Flashing:** grab the pre-built firmware from the [Releases](../../releases)
+> **Flashing:** grab the pre-built firmware from the
+> [Releases](https://github.com/lichen79/xiaozhi-cardputer-adv/releases/tag/v0.2)
 > page and flash `xiaozhi-cardputer-adv-v0.2.bin` at offset `0x0`. See the
 > **[Flashing Guide](docs/FLASHING.md)** for step-by-step instructions
 > (esptool, browser web-flasher, or M5Burner).

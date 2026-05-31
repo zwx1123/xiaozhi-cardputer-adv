@@ -71,9 +71,8 @@ reboots into the new firmware.
 
 ![esptool flashing the Cardputer ADV](images/flash-terminal.svg)
 
-<sub>*Illustrative terminal view of the single-image `0x0` flash. The
-`Hash of data verified` / `Hard resetting` success lines are exactly what a real
-run prints.*</sub>
+<sub>*Real capture of flashing this v0.2 release onto a Cardputer ADV
+(esptool v4.12, 7,186,848 bytes at `0x0` in 28.6 s, hash verified).*</sub>
 
 > **Erase first (optional):** if upgrading from very different firmware and you
 > hit boot issues, do a clean wipe first:

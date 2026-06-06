@@ -56,9 +56,25 @@ void LcdDisplay::InitializeLcdThemes() {
     dark_theme->set_icon_font(icon_font);
     dark_theme->set_large_icon_font(large_icon_font);
 
+    // hacker theme - pure black background, neon green text (Matrix/Cyberpunk style)
+    auto hacker_theme = new LvglTheme("hacker");
+    hacker_theme->set_background_color(lv_color_hex(0x000000));          // pure black
+    hacker_theme->set_text_color(lv_color_hex(0x00FF00));               // neon green
+    hacker_theme->set_chat_background_color(lv_color_hex(0x001100));    // very dark green tint
+    hacker_theme->set_user_bubble_color(lv_color_hex(0x003300));        // dark green
+    hacker_theme->set_assistant_bubble_color(lv_color_hex(0x001A00));   // darker green
+    hacker_theme->set_system_bubble_color(lv_color_hex(0x000000));      // black
+    hacker_theme->set_system_text_color(lv_color_hex(0x00FF00));        // neon green
+    hacker_theme->set_border_color(lv_color_hex(0x00FF00));             // neon green
+    hacker_theme->set_low_battery_color(lv_color_hex(0xFF0000));        // red for urgency
+    hacker_theme->set_text_font(text_font);
+    hacker_theme->set_icon_font(icon_font);
+    hacker_theme->set_large_icon_font(large_icon_font);
+
     auto& theme_manager = LvglThemeManager::GetInstance();
     theme_manager.RegisterTheme("light", light_theme);
     theme_manager.RegisterTheme("dark", dark_theme);
+    theme_manager.RegisterTheme("hacker", hacker_theme);
 }
 
 LcdDisplay::LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel, int width, int height)
@@ -71,7 +87,10 @@ LcdDisplay::LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_
 
     // Load theme from settings
     Settings settings("display", false);
-    std::string theme_name = settings.GetString("theme", "light");
+    std::string theme_name = settings.GetString("theme", "hacker");
+    if (theme_name != "hacker") {
+        theme_name = "hacker"; // Force hacker theme as default
+    }
     current_theme_ = LvglThemeManager::GetInstance().GetTheme(theme_name);
 
     // Create a timer to hide the preview image

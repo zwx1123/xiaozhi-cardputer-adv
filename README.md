@@ -18,7 +18,7 @@
 
 ## UI 界面
 
-![UI](docs/images/cardputer-adv-booted.jpeg)
+![UI](docs/images/IMG_20260608_221331.jpg)
 
 - **背景图**：自定义聊天背景 (`ui.jpg`)
 - **左侧信息栏**（绿色字体）：

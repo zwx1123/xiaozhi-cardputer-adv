@@ -23,6 +23,7 @@ public:
     virtual void SetPreviewImage(std::unique_ptr<LvglImage> image);
     virtual void UpdateStatusBar(bool update_all = false);
     virtual void SetPowerSaveMode(bool on);
+    virtual void UpdateWaveform();
     virtual bool SnapshotToJpeg(std::string& jpeg_data, int quality = 80);
 
 protected:
@@ -34,8 +35,11 @@ protected:
     lv_obj_t *notification_label_ = nullptr;
     lv_obj_t *mute_label_ = nullptr;
     lv_obj_t *battery_label_ = nullptr;
+    lv_obj_t *battery_percent_label_ = nullptr;
     lv_obj_t* low_battery_popup_ = nullptr;
     lv_obj_t* low_battery_label_ = nullptr;
+    lv_obj_t* waveform_ = nullptr;
+    lv_obj_t* waveform_bars_[7] = {nullptr};
     
     const char* battery_icon_ = nullptr;
     const char* network_icon_ = nullptr;

@@ -1,4 +1,4 @@
-#include "wifi_board.h"
+﻿#include "wifi_board.h"
 #include "codecs/es8311_audio_codec.h"
 #include "display/lcd_display.h"
 #include "application.h"
@@ -12,6 +12,8 @@
 
 #include <esp_lcd_panel_vendor.h>
 #include <wifi_station.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 #define TAG "cardputer"
 
@@ -23,7 +25,6 @@ private:
     esp_lcd_panel_io_handle_t panel_io_ = nullptr;
     esp_lcd_panel_handle_t panel_ = nullptr;
 
-    // I2C初始化（用于 ES8311 编解码器控制）
     void InitializeI2c() {
         i2c_master_bus_config_t i2c_bus_cfg = {
             .i2c_port = I2C_NUM_0,
@@ -40,7 +41,6 @@ private:
         ESP_ERROR_CHECK(i2c_new_master_bus(&i2c_bus_cfg, &codec_i2c_bus_));
     }
 
-    // SPI初始化（用于显示屏）
     void InitializeSpi() {
         spi_bus_config_t buscfg = {};
         buscfg.mosi_io_num = DISPLAY_SPI_MOSI_PIN;
@@ -52,33 +52,26 @@ private:
         ESP_ERROR_CHECK(spi_bus_initialize(SPI2_HOST, &buscfg, SPI_DMA_CH_AUTO));
     }
 
-    // 按钮初始化
-    // void InitializeButtons() {
-    //     boot_button_.OnClick([this]() {
-    //         auto& app = Application::GetInstance();
-    //         if (app.GetDeviceState() == kDeviceStateStarting && !WifiStation::GetInstance().IsConnected()) {
-    //             ResetWifiConfiguration();
-    //         }
-    //         app.ToggleChatState();
-    //     });
-    // }
-
     void InitializeButtons() {
-
-             boot_button_.OnDoubleClick([this]() {
-            std::string wake_word="你好小智";
+        boot_button_.OnDoubleClick([this]() {
+            std::string wake_word="浣犲ソ灏忔櫤";
             Application::GetInstance().WakeWordInvoke(wake_word);
         });
         boot_button_.OnPressDown([this]() {
-                         
             Application::GetInstance().StartListening();
         });
         boot_button_.OnPressUp([this]() {
             Application::GetInstance().StopListening();
         });
+
     }
 
-    // 显示屏初始化（以ST7789为例）
+    void InitializeKeyboard() {
+        // Cardputer ADV keyboard is not I2C-based (likely GPIO matrix or USB HID).
+        // Use G0 button click to cycle backgrounds instead.
+        ESP_LOGI(TAG, "Keyboard not I2C; use G0 click to cycle backgrounds");
+    }
+
     void InitializeDisplay() {
         ESP_LOGD(TAG, "Install panel IO");
         esp_lcd_panel_io_spi_config_t io_config = {};
@@ -107,24 +100,20 @@ private:
             DISPLAY_MIRROR_X, DISPLAY_MIRROR_Y, DISPLAY_SWAP_XY);
     }
 
-    // MCP Tools 初始化
     void InitializeTools() {
-        // 参考 MCP 文档
     }
 
 public:
-    // 构造函数
-    cardputer() : boot_button_(BOOT_BUTTON_GPIO) {
+    cardputer() : boot_button_(BOOT_BUTTON_GPIO, false, 2000, 300) {
         InitializeI2c();
         InitializeSpi();
         InitializeDisplay();
         InitializeButtons();
+        InitializeKeyboard();
         InitializeTools();
         GetBacklight()->SetBrightness(100);
-        // gpio_set_level(PA_PIN, 1);
     }
 
-    // 获取音频编解码器（ES8311，经 I2C 控制 + I2S 数据）
     virtual AudioCodec* GetAudioCodec() override {
         static Es8311AudioCodec audio_codec(
             codec_i2c_bus_,
@@ -138,21 +127,18 @@ public:
             AUDIO_I2S_GPIO_DIN,
             AUDIO_CODEC_GPIO_PA,
             AUDIO_CODEC_ES8311_ADDR,
-            false); // use_mclk = false: ES8311 derives its clock from BCLK
+            false);
         return &audio_codec;
     }
 
-    // 获取显示屏
     virtual Display* GetDisplay() override {
         return display_;
     }
     
-    // 获取背光控制
     virtual Backlight* GetBacklight() override {
         static PwmBacklight backlight(DISPLAY_BACKLIGHT_PIN, DISPLAY_BACKLIGHT_OUTPUT_INVERT);
         return &backlight;
     }
 };
 
-// 注册开发板
 DECLARE_BOARD(cardputer);

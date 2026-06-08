@@ -33,26 +33,38 @@ protected:
     esp_timer_handle_t preview_timer_ = nullptr;
     std::unique_ptr<LvglImage> preview_image_cached_ = nullptr;
 
+    // Character UI elements (image background + green sidebar)
+    lv_obj_t* bg_image_ = nullptr;
+    lv_obj_t* left_panel_ = nullptr;
+    lv_obj_t* sidebar_status_label_ = nullptr;
+    lv_obj_t* time_label_ = nullptr;
+    lv_obj_t* battery_info_label_ = nullptr;
+    lv_obj_t* deepseek_label_ = nullptr;
+
     void InitializeLcdThemes();
     void SetupUI();
     virtual bool Lock(int timeout_ms = 0) override;
     virtual void Unlock() override;
 
 protected:
-    // 添加protected构造函数
+    // ???protected???????
     LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel, int width, int height);
     
 public:
     ~LcdDisplay();
     virtual void SetEmotion(const char* emotion) override;
+    virtual void SetStatus(const char* status) override;
+    virtual void ShowNotification(const char* notification, int duration_ms = 3000) override;
     virtual void SetChatMessage(const char* role, const char* content) override; 
     virtual void SetPreviewImage(std::unique_ptr<LvglImage> image) override;
 
     // Add theme switching function
     virtual void SetTheme(Theme* theme) override;
+    virtual void UpdateStatusBar(bool update_all = false) override;
+
 };
 
-// SPI LCD显示器
+// SPI LCD?????
 class SpiLcdDisplay : public LcdDisplay {
 public:
     SpiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
@@ -60,7 +72,7 @@ public:
                   bool mirror_x, bool mirror_y, bool swap_xy);
 };
 
-// RGB LCD显示器
+// RGB LCD?????
 class RgbLcdDisplay : public LcdDisplay {
 public:
     RgbLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
@@ -68,7 +80,7 @@ public:
                   bool mirror_x, bool mirror_y, bool swap_xy);
 };
 
-// MIPI LCD显示器
+// MIPI LCD?????
 class MipiLcdDisplay : public LcdDisplay {
 public:
     MipiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
@@ -77,3 +89,6 @@ public:
 };
 
 #endif // LCD_DISPLAY_H
+
+
+

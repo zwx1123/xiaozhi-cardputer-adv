@@ -601,6 +601,7 @@ void Application::MainEventLoop() {
             clock_ticks_++;
             auto display = Board::GetInstance().GetDisplay();
             display->UpdateStatusBar();
+            display->UpdateWaveform();
         
             // Print the debug info every 10 seconds
             if (clock_ticks_ % 10 == 0) {

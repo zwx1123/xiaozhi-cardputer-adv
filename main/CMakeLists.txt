@@ -20,6 +20,7 @@ set(SOURCES "audio/audio_codec.cc"
             "display/lvgl_display/lvgl_theme.cc"
             "display/lvgl_display/lvgl_font.cc"
             "display/lvgl_display/lvgl_image.cc"
+            "display/lvgl_display/ui_bg_img.c"
             "display/lvgl_display/gif/lvgl_gif.cc"
             "display/lvgl_display/gif/gifdec.c"
             "display/lvgl_display/jpg/image_to_jpeg.cpp"
@@ -518,10 +519,10 @@ elseif(CONFIG_BOARD_TYPE_WTP4C5MP07S)
     set(BUILTIN_ICON_FONT font_awesome_30_4)
     set(DEFAULT_EMOJI_COLLECTION twemoji_64)
 elseif(CONFIG_BOARD_TYPE_CARDPUTER)
-    set(BOARD_TYPE "cardputer")  # 与目录名一致
-    set(BUILTIN_TEXT_FONT font_puhui_basic_16_4)  # 根据屏幕大小选择合适的字体
+    set(BOARD_TYPE "cardputer")  # ??????????
+    set(BUILTIN_TEXT_FONT font_puhui_basic_16_4)  # ????????????????????
     set(BUILTIN_ICON_FONT font_awesome_16_4)
-    set(DEFAULT_EMOJI_COLLECTION twemoji_32)  # 可选，如果需要表情显示
+    set(DEFAULT_EMOJI_COLLECTION twemoji_32)  # ??????????????????
 endif()
 
 file(GLOB BOARD_SOURCES
@@ -877,3 +878,5 @@ if ("${size}" AND "${offset}")
 else()
     message(STATUS "Assets partition not found, using v1 partition table")
 endif()
+
+

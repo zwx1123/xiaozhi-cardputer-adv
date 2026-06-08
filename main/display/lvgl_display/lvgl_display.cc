@@ -61,6 +61,9 @@ LvglDisplay::~LvglDisplay() {
     if (battery_label_ != nullptr) {
         lv_obj_del(battery_label_);
     }
+    if (battery_percent_label_ != nullptr) {
+        lv_obj_del(battery_percent_label_);
+    }
     if( low_battery_popup_ != nullptr ) {
         lv_obj_del(low_battery_popup_);
     }
@@ -161,6 +164,12 @@ void LvglDisplay::UpdateStatusBar(bool update_all) {
             battery_icon_ = icon;
             lv_label_set_text(battery_label_, battery_icon_);
         }
+        // Update battery percentage text
+        if (battery_percent_label_ != nullptr) {
+            char pct[8];
+            snprintf(pct, sizeof(pct), "%d%%", battery_level);
+            lv_label_set_text(battery_percent_label_, pct);
+        }
 
         if (low_battery_popup_ != nullptr) {
             if (strcmp(icon, FONT_AWESOME_BATTERY_EMPTY) == 0 && discharging) {
@@ -203,6 +212,27 @@ void LvglDisplay::UpdateStatusBar(bool update_all) {
 }
 
 void LvglDisplay::SetPreviewImage(std::unique_ptr<LvglImage> image) {
+}
+
+void LvglDisplay::UpdateWaveform() {
+    if (waveform_ == nullptr) return;
+    
+    auto& app = Application::GetInstance();
+    auto state = app.GetDeviceState();
+    
+    if (state == kDeviceStateListening || state == kDeviceStateSpeaking) {
+        lv_obj_remove_flag(waveform_, LV_OBJ_FLAG_HIDDEN);
+        // Animate bars with random heights
+        for (int i = 0; i < 7; i++) {
+            lv_obj_t* bar = lv_obj_get_child(waveform_, i);
+            if (bar != nullptr) {
+                int h = 4 + (esp_random() % 20);
+                lv_obj_set_size(bar, 8, h);
+            }
+        }
+    } else {
+        lv_obj_add_flag(waveform_, LV_OBJ_FLAG_HIDDEN);
+    }
 }
 
 void LvglDisplay::SetPowerSaveMode(bool on) {
